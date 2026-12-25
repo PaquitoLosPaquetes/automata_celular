@@ -10,7 +10,6 @@ Proyecto de implementación en Haskell de un autómata celular elemental unidime
 
 ## Integrantes
 
-- Jorge Cárcamo
 - Sebastián Catalán
 - Dante Gatica
 - Sebastián Vallejos
@@ -20,14 +19,14 @@ Proyecto de implementación en Haskell de un autómata celular elemental unidime
 
 El proyecto implementa un autómata celular elemental unidimensional en Haskell utilizando reglas de Wolfram (`0` a `255`) con bordes periódicos. Además del modo base, incluye los dos extras propuestos: inicialización aleatoria (`RandomInit.hs`) y simulación mediante la mónada `State` (`StateSimulation.hs`).
 
-- **Modelo (`Automata.hs`):** El estado del autómata se representa mediante el registro `Automata { celdas :: [Bool], regla :: Int, generacion :: Int }`. La función `crearAutomata` inicializa una única célula viva en el centro (`ancho ÷ 2`) y protege el caso `ancho <= 0` devolviendo una lista vacía.
+- **Modelo (`Automata.hs`):** El estado del autómata se representa mediante el registro `Automata { celdas :: [Bool], regla :: Int, generacion :: Int }`. La función `crearAutomata` inicializa una única célula viva en el centro (`ancho \`div\` 2`) y protege el caso `ancho <= 0` devolviendo una lista vacía.
 - **Reglas de Wolfram:** La función `aplicarRegla` evalúa cada vecindad `(izq, centro, der)` convirtiéndola a un índice binario de `0` a `7` (`4`, `2`, `1`) y consultando el bit correspondiente de la regla mediante `Data.Bits.testBit`.
 - **Bordes periódicos:** La función `paso` calcula la siguiente generación conectando el extremo izquierdo con el derecho (`last xs : init xs` y `tail xs ++ [head xs]`), manejando también la fila vacía e incrementando el campo `generacion`.
-- **Inicialización aleatoria (`RandomInit.hs`):** Separa la lógica pura de la obtención de aleatoriedad con `IO` utilizando `System.Random`:
+- **Inicialización aleatoria (`RandomInit.hs` - Extra A):** Separa la lógica pura de la obtención de aleatoriedad con `IO` utilizando `System.Random`:
   - `filaAleatoria :: Int -> StdGen -> [Bool]` genera una fila de longitud `ancho` aprovechando evaluación perezosa sobre `randoms`.
   - `crearAutomataConSemilla` permite inicializar una fila aleatoria reproducible mediante `mkStdGen` (`--seed <semilla>`).
   - `crearAutomataAleatorio` obtiene una semilla distinta en cada ejecución con `newStdGen` (`--random`).
-- **Simulación con mónada `State` (`StateSimulation.hs`):** Implementada sobre `Control.Monad.State.Lazy` sin pasar el estado manualmente entre funciones:
+- **Simulación con mónada `State` (`StateSimulation.hs` - Extra E):** Implementada sobre `Control.Monad.State.Lazy` sin pasar el estado manualmente entre funciones:
   - `paso :: State Automata ()` lee el estado actual con `get`, reutiliza `aplicarRegla` para calcular la nueva fila y actualiza el estado con `put`.
   - `avanzar :: Int -> State Automata ()` encadena `n` generaciones usando `replicateM_`.
   - `simularYMostrar :: Int -> Automata -> IO ()` combina `StateT Automata IO ()` (`evalStateT`) con `replicateM_`, `gets`, `liftIO` y `state (runState paso)` para imprimir cada generación (`0` a `g - 1`).
@@ -97,14 +96,14 @@ Modo base (célula viva al centro):
 
 ```text
 $ ./prog 90 31 8
-               #               
-              # #              
-             #   #             
-            # # # #            
-           #       #           
-          # #     # #          
-         #   #   #   #         
-        # # # # # # # #        
+               #           
+              # #          
+             #   #         
+            # # # #        
+           #       #       
+          # #     # #      
+         #   #   #   #     
+        # # # # # # # #    
 ```
 
 Otros modos de ejecución:
