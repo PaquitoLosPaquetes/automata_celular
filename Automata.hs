@@ -10,7 +10,9 @@ data Automata = Automata
 
 crearAutomata :: Int -> Int -> Automata
 crearAutomata r ancho = Automata
-    { celdas     = replicate mitad False ++ [True] ++ replicate (ancho - mitad - 1) False
+    { celdas     = if ancho <= 0
+                   then []
+                   else replicate mitad False ++ [True] ++ replicate (ancho - mitad - 1) False
     , regla      = r
     , generacion = 0
     }
